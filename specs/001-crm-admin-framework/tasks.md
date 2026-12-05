@@ -24,13 +24,13 @@
 
 **Purpose**: 双服务项目骨架与工具链
 
-- [ ] T001 创建双服务项目骨架：`frontend/`（含 `server/` Node 服务端目录）、`backend/` 目录结构及占位，严格按 plan.md「Source Code」树
-- [ ] T002 后端 uv 初始化：`backend/pyproject.toml`（fastapi[standard]、sqlalchemy[asyncio]、asyncpg、alembic、pydantic-settings、redis、httpx；dev：pytest、pytest-asyncio、ruff、black）+ `src/` 布局 + 提交 `uv.lock`（research.md D5）
-- [ ] T003 [P] 前端脚手架 `frontend/`：Vite + Vue3 + TS 严格模式 + TDesign Vue Next 1.21 + Tailwind 4.3（@tailwindcss/vite，不用 PostCSS/v3 配置；TDesign 样式在 Tailwind 入口之前导入——research.md D4）
-- [ ] T004 [P] better-auth 集成（frontend 应用内，非独立服务）：`frontend/server/`——Node 22 进程托管构建产物静态资源 + `/api/auth/*`（better-auth 1.7.29：emailPassword + socialProviders.google/wechat 读环境变量 + JWT 插件，baseURL 必配）+ 反代 `/api/v1` → backend（research.md D1/D2/D3、plan.md 结构决策）
-- [ ] T005 [P] 质量工具：`frontend/` ESLint+Prettier、`backend/` black+ruff、根 `.pre-commit-config.yaml`（宪法工作流）
-- [ ] T006 [P] 部署编排：根 `docker-compose.yml`（frontend 含 better-auth /backend/postgres/redis 四服务，healthcheck + depends_on 长格式、无顶层 version）+ 各服务 `Dockerfile`（frontend 为 node 构建后以 Node 进程运行 `server/`，research.md D6）
-- [ ] T007 [P] 环境样例：根 `.env.example`（DB/Redis 连接、认证 baseURL/JWKS 地址、GOOGLE/WECHAT 凭证占位）
+- [x] T001 创建双服务项目骨架：`frontend/`（含 `server/` Node 服务端目录）、`backend/` 目录结构及占位，严格按 plan.md「Source Code」树
+- [x] T002 后端 uv 初始化：`backend/pyproject.toml`（fastapi[standard]、sqlalchemy[asyncio]、asyncpg、alembic、pydantic-settings、redis、httpx；dev：pytest、pytest-asyncio、ruff、black）+ `src/` 布局 + 提交 `uv.lock`（research.md D5）
+- [x] T003 [P] 前端脚手架 `frontend/`：Vite + Vue3 + TS 严格模式 + TDesign Vue Next 1.21 + Tailwind 4.3（@tailwindcss/vite，不用 PostCSS/v3 配置；TDesign 样式在 Tailwind 入口之前导入——research.md D4）
+- [x] T004 [P] better-auth 集成（frontend 应用内，非独立服务）：`frontend/server/`——Node 22 进程托管构建产物静态资源 + `/api/auth/*`（better-auth 1.7.29：emailPassword + socialProviders.google/wechat 读环境变量 + JWT 插件，baseURL 必配）+ 反代 `/api/v1` → backend（research.md D1/D2/D3、plan.md 结构决策）
+- [x] T005 [P] 质量工具：`frontend/` ESLint+Prettier、`backend/` black+ruff、根 `.pre-commit-config.yaml`（宪法工作流）
+- [x] T006 [P] 部署编排：根 `docker-compose.yml`（frontend 含 better-auth /backend/postgres/redis 四服务，healthcheck + depends_on 长格式、无顶层 version）+ 各服务 `Dockerfile`（frontend 为 node 构建后以 Node 进程运行 `server/`，research.md D6）
+- [x] T007 [P] 环境样例：根 `.env.example`（DB/Redis 连接、认证 baseURL/JWKS 地址、GOOGLE/WECHAT 凭证占位）
 
 ---
 
@@ -40,17 +40,17 @@
 
 **⚠️ CRITICAL**: 本阶段完成前不得开始任何故事
 
-- [ ] T008 配置模块 `backend/src/core/config.py`：pydantic-settings 读 `.env`（含 better-auth baseURL 与 JWKS 地址）
-- [ ] T009 [P] 数据库层 `backend/src/db/`：`create_async_engine("postgresql+asyncpg://…", pool_pre_ping=True)`、`async_sessionmaker(expire_on_commit=False)`、`DeclarativeBase(MetaData(naming_convention=…))`；DI `get_session()` 每请求一会话（research.md D5）
-- [ ] T010 [P] 统一响应与错误 `backend/src/core/envelope.py`、`exceptions.py`：`{code,message,data}` 信封 + contracts/api.md 全量错误码表 + FastAPI 异常处理器（宪法 VI：禁静默失败）
-- [ ] T011 [P] Redis 客户端 `backend/src/core/redis.py`（redis-py asyncio）
-- [ ] T012 JWT 验签 `backend/src/core/security.py`：JWKS 公钥按 kid 拉取缓存（遇未知 kid 重拉）+ `get_current_user` Bearer 依赖（失效 → 40101/40102；contracts §鉴权约定）（依赖 T008、T010）
-- [ ] T013 全量实体 `backend/src/models/`（user.py、role.py、permission.py、menu.py、dict.py、user_oauth_account.py、关联表）——字段约束逐一引自 data-model.md：`User.username` 全局唯一、`User.password_hash` 可空、`Role.name`/`Role.code` 唯一、`Permission.code` 唯一且 `Permission.type` ∈ menu/button/api、`Menu.parent_id` 仅两级、`Menu.permission_id` 可空、`DictItem.code` 唯一、`UserOauthAccount(provider, open_id)` 复合唯一
-- [ ] T014 Alembic 初始化：`backend/alembic/`（async 模板，`env.py` 指向 `Base.metadata` 并 import 全部模型）+ 首个迁移（依赖 T013）
-- [ ] T015 权限依赖 `backend/src/core/deps.py`：`require_permission(code)` 权限点校验（无权限 → 40301）（依赖 T012）
-- [ ] T016 初始化数据 `backend/src/core/seed.py`：内置不可删超管 + 完整权限角色 + 「系统管理」一级菜单与五个二级菜单（data-model.md「初始化数据」）
-- [ ] T017 [P] 前端 API 层 `frontend/src/api/client.ts`：axios 实例（Bearer 注入、信封解包、40101/40102 → 跳转登录）
-- [ ] T018 [P] 前端会话骨架：`frontend/src/stores/auth.ts`（pinia：token/user/permissions）+ `frontend/src/router/index.ts` 路由与守卫骨架（未登录 → /login）
+- [x] T008 配置模块 `backend/src/core/config.py`：pydantic-settings 读 `.env`（含 better-auth baseURL 与 JWKS 地址）
+- [x] T009 [P] 数据库层 `backend/src/db/`：`create_async_engine("postgresql+asyncpg://…", pool_pre_ping=True)`、`async_sessionmaker(expire_on_commit=False)`、`DeclarativeBase(MetaData(naming_convention=…))`；DI `get_session()` 每请求一会话（research.md D5）
+- [x] T010 [P] 统一响应与错误 `backend/src/core/envelope.py`、`exceptions.py`：`{code,message,data}` 信封 + contracts/api.md 全量错误码表 + FastAPI 异常处理器（宪法 VI：禁静默失败）
+- [x] T011 [P] Redis 客户端 `backend/src/core/redis.py`（redis-py asyncio）
+- [x] T012 JWT 验签 `backend/src/core/security.py`：JWKS 公钥按 kid 拉取缓存（遇未知 kid 重拉）+ `get_current_user` Bearer 依赖（失效 → 40101/40102；contracts §鉴权约定）（依赖 T008、T010）
+- [x] T013 全量实体 `backend/src/models/`（user.py、role.py、permission.py、menu.py、dict.py、user_oauth_account.py、关联表）——字段约束逐一引自 data-model.md：`User.username` 全局唯一、`User.password_hash` 可空、`Role.name`/`Role.code` 唯一、`Permission.code` 唯一且 `Permission.type` ∈ menu/button/api、`Menu.parent_id` 仅两级、`Menu.permission_id` 可空、`DictItem.code` 唯一、`UserOauthAccount(provider, open_id)` 复合唯一
+- [x] T014 Alembic 初始化：`backend/alembic/`（async 模板，`env.py` 指向 `Base.metadata` 并 import 全部模型）+ 首个迁移（依赖 T013）
+- [x] T015 权限依赖 `backend/src/core/deps.py`：`require_permission(code)` 权限点校验（无权限 → 40301）（依赖 T012）
+- [x] T016 初始化数据 `backend/src/core/seed.py`：内置不可删超管 + 完整权限角色 + 「系统管理」一级菜单与五个二级菜单（data-model.md「初始化数据」）
+- [x] T017 [P] 前端 API 层 `frontend/src/api/client.ts`：axios 实例（Bearer 注入、信封解包、40101/40102 → 跳转登录）
+- [x] T018 [P] 前端会话骨架：`frontend/src/stores/auth.ts`（pinia：token/user/permissions）+ `frontend/src/router/index.ts` 路由与守卫骨架（未登录 → /login）
 
 **Checkpoint**: 基础就绪，US1 起可按故事并行
 
@@ -64,16 +64,16 @@
 
 ### Tests for User Story 1
 
-- [ ] T019 [P] [US1] 接口测试 `backend/tests/api/test_auth.py`：/auth/methods、login/password 成功与失败（40001 且提示不区分账号/密码）、/auth/me、logout、无凭证 40101（contracts §1）
+- [x] T019 [P] [US1] 接口测试 `backend/tests/api/test_auth.py`：/auth/methods、login/password 成功与失败（40001 且提示不区分账号/密码）、/auth/me、logout、无凭证 40101（contracts §1）
 
 ### Implementation for User Story 1
 
-- [ ] T020 [US1] 认证路由与服务：`backend/src/api/auth.py` + `backend/src/services/auth_service.py`——GET /auth/methods（环境配置决定）、POST /auth/login/password（经 frontend/server 内 better-auth 服务间签发同构 JWT，返回 accessToken+user）、GET /auth/me（用户 + 权限点编码集合）、POST /auth/logout
-- [ ] T021 [US1] 菜单可见性服务 `backend/src/services/menu_service.py`：/menus/my = 启用 ∧ 用户有权限点（FR-019），经 /auth/me 或 /menus/my 输出树
-- [ ] T022 [US1] 登录页 `frontend/src/views/login/index.vue`：TDesign 表单（邮箱+密码），凭证错误明确提示
-- [ ] T023 [US1] 主框架 `frontend/src/layouts/MainLayout.vue`：左侧菜单栏（数据来自 /menus/my）+ 右侧内容区 + 选中高亮
-- [ ] T024 [US1] 守卫落地 `frontend/src/router/`：未登录访问管理页 → /login；重新登录后回原目标地址（FR-002/FR-003）
-- [ ] T025 [US1] e2e 验证：quickstart.md 场景 1 全项通过（含 40102 过期→回原页）
+- [x] T020 [US1] 认证路由与服务：`backend/src/api/auth.py` + `backend/src/services/auth_service.py`——GET /auth/methods（环境配置决定）、POST /auth/login/password（经 frontend/server 内 better-auth 服务间签发同构 JWT，返回 accessToken+user）、GET /auth/me（用户 + 权限点编码集合）、POST /auth/logout
+- [x] T021 [US1] 菜单可见性服务 `backend/src/services/menu_service.py`：/menus/my = 启用 ∧ 用户有权限点（FR-019），经 /auth/me 或 /menus/my 输出树
+- [x] T022 [US1] 登录页 `frontend/src/views/login/index.vue`：TDesign 表单（邮箱+密码），凭证错误明确提示
+- [x] T023 [US1] 主框架 `frontend/src/layouts/MainLayout.vue`：左侧菜单栏（数据来自 /menus/my）+ 右侧内容区 + 选中高亮
+- [x] T024 [US1] 守卫落地 `frontend/src/router/`：未登录访问管理页 → /login；重新登录后回原目标地址（FR-002/FR-003）
+- [x] T025 [US1] e2e 验证：quickstart.md 场景 1 全项通过（含 40102 过期→回原页）
 
 **Checkpoint**: MVP 可独立演示
 

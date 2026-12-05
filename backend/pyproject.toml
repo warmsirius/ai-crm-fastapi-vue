@@ -1,0 +1,44 @@
+[project]
+name = "crm-backend"
+version = "0.1.0"
+description = "CRM 业务后端（FastAPI + SQLAlchemy 2.x async）"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.165",
+    "sqlalchemy[asyncio]>=2.1",
+    "asyncpg>=0.32",
+    "alembic>=1.14",
+    "pydantic-settings>=2.6",
+    "redis>=5.2",
+    "httpx>=0.28",
+    "cryptography>=44",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.9",
+    "black>=25.1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI 依赖注入的标准写法（Depends() 作为参数默认值）
+extend-immutable-calls = ["fastapi.Depends"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["."]
+testpaths = ["tests"]
