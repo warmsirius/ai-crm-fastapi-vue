@@ -1,22 +1,12 @@
 <!--
 SYNC IMPACT REPORT
-- Version change: 1.0.0 → 1.1.0（MINOR：新增原则与实质扩展，无原则删除）
-- Modified principles:
-  - V. 简单性（YAGNI） → I. MVP 精神与拒绝过度设计（扩展：并入 MVP 与 KISS）
-  - III. 测试优先 → VII. 可测试性设计（扩展：覆盖率 ≥80%、接口全覆盖、e2e、可 Mock 依赖）
-- Added principles:
-  - II. 可维护性与开闭原则（OCP）
-  - III. DRY 与细粒度拆分（SRP，禁 God Object/Function）
-  - IV. 职责分离（SoC）
-  - V. 官方命名规范（JSON camelCase / DB snake_case）
-  - VI. 防御性错误处理（禁静默失败）
-  - IX. AI 协作准则（禁脑补需求、严守技术栈）
-- Added sections: 技术栈与约束（落地具体选型）、开发工作流（pre-commit 质量门）
-- Removed sections: 无
+- Version change: 1.1.0 → 1.2.0（MINOR：技术栈约束实质扩展 + TODO(AUTH) 落定）
+- Modified sections:
+  - 技术栈与约束：新增 Tailwind CSS、better-auth（Node 认证服务）、uv、SQLAlchemy 2.x async（asyncpg）+ Alembic、Docker/docker-compose、pre-commit 配置文件
 - Resolved TODOs:
-  - TODO(DATABASE) → PostgreSQL（已确定）
-- Remaining TODOs:
-  - TODO(AUTH): 认证/权限方案（JWT/Session、RBAC 模型）待首个特性规格确定
+  - TODO(DATABASE) → PostgreSQL（1.1.0 已确定）
+  - TODO(AUTH) → better-auth 认证服务 + JWT 会话凭证 + RBAC（用户→角色→权限点）；第三方登录 Google OAuth2 / 微信网站应用扫码
+- Remaining TODOs: 无
 -->
 # ai-crm-fastapi-vue3 Constitution
 
@@ -70,13 +60,13 @@ MUST 实现清晰的错误捕捉，并以合适的 HTTP 状态码返回。
 
 ## 技术栈与约束
 
-- 前端：Vue3 + TypeScript（严格模式）；组件库 TDesign Vue Next；图表库 Apache ECharts。
-- 后端：FastAPI；数据库 PostgreSQL；缓存 Redis。
-- 格式与检查：前端统一 ESLint + Prettier；后端 Black 自动格式化 + Ruff 检查。
+- 前端：Vue3 + TypeScript（严格模式）；组件库 TDesign Vue Next；样式 Tailwind CSS（与 TDesign 并用，MUST 处理 preflight 与组件库样式的冲突）；图表库 Apache ECharts。
+- 认证：better-auth（Node 认证服务）+ JWT 会话凭证；第三方登录支持 Google OAuth2 与微信网站应用扫码登录；OAuth 平台参数经部署环境变量静态配置（不提供后台动态配置）；权限模型为 RBAC（用户 → 角色 → 权限点）。
+- 后端：FastAPI；依赖管理 uv；数据访问 SQLAlchemy 2.x 异步模式（asyncpg 驱动）+ Alembic 迁移；数据库 PostgreSQL；缓存 Redis。
+- 格式与检查：前端统一 ESLint + Prettier；后端 Black 自动格式化 + Ruff 检查；pre-commit 配置文件（.pre-commit-config.yaml）统一质量门。
 - API 风格：REST/JSON，字段 camelCase；错误响应 MUST 使用统一的错误结构。
-- 未列出的新技术引入 MUST 在 `/speckit.plan` 阶段记录理由并更新本节；
-  依赖版本以 `/speckit.plan` 指定为准。
-- TODO(AUTH): 认证/权限方案（JWT/Session、RBAC 模型）待首个特性规格确定。
+- 部署：Dockerfile 容器化 + docker-compose 多服务编排（前端 / 后端 / 认证服务 / PostgreSQL / Redis）。
+- 未列出的新技术引入 MUST 记录理由并更新本节；依赖版本以 `/speckit.plan` 指定为准。
 
 ## 开发工作流
 
@@ -94,4 +84,4 @@ MUST 实现清晰的错误捕捉，并以合适的 HTTP 状态码返回。
 - 合规检查：`/speckit.analyze` 与每次特性自检 MUST 验证与本宪法的兼容性；
   无法满足宪法的技术决策 MUST 先修宪再实施。
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-05
+**Version**: 1.2.0 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-05
