@@ -10,12 +10,12 @@
 - 需可用的 OAuth 凭证（第三方登录验证项；无凭证时跳过对应项，不阻塞其他验证）：
   - Google Cloud Console「Web」OAuth 客户端（client_id/secret），重定向 URI 含 `http://localhost/api/auth/callback/google`
   - 微信开放平台「网站应用」（已过审企业资质；无真沙箱，本地仅验证「未启用则不显示」）
-- `.env`：数据库/Redis 连接、JWT 相关、`GOOGLE_CLIENT_ID/SECRET`、`WECHAT_CLIENT_ID/SECRET`、认证服务 `baseURL`
+- `.env`：数据库/Redis 连接、JWT 相关、`GOOGLE_CLIENT_ID/SECRET`、`WECHAT_CLIENT_ID/SECRET`、better-auth `baseURL`
 
 ## 启动
 
 ```bash
-docker compose up -d --build          # 五服务：frontend/backend/auth/postgres/redis
+docker compose up -d --build          # 四服务：frontend（含 better-auth）/backend/postgres/redis
 docker compose ps                     # 全部 healthy 后继续
 ```
 

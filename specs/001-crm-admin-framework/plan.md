@@ -6,11 +6,11 @@
 
 ## Summary
 
-企业级后台管理框架：三类登录（邮箱密码 / Google 邮箱 / 微信扫码）→ JWT 会话 → 「左侧菜单栏 + 右侧内容区」主框架 → 系统管理五个子模块（用户/菜单/权限/角色/字典），RBAC（用户→角色→权限点）驱动菜单与功能可见性。技术方案：Vue3 + TS + TDesign + Tailwind v4 前端；better-auth 独立 Node 认证服务（平台参数环境变量静态配置，JWT 插件 + JWKS）；FastAPI + SQLAlchemy 2.x async + uv 后端验签并提供全部业务 API；PostgreSQL + Redis；docker-compose 五服务编排。
+企业级后台管理框架：三类登录（邮箱密码 / Google 邮箱 / 微信扫码）→ JWT 会话 → 「左侧菜单栏 + 右侧内容区」主框架 → 系统管理五个子模块（用户/菜单/权限/角色/字典），RBAC（用户→角色→权限点）驱动菜单与功能可见性。技术方案：Vue3 + TS + TDesign + Tailwind v4 前端，**better-auth 集成于前端应用 Node 服务端**（托管静态资源 + `/api/auth/*`，平台参数环境变量静态配置，JWT 插件 + JWKS）；FastAPI + SQLAlchemy 2.x async + uv 后端验签并提供全部业务 API；PostgreSQL + Redis；docker-compose 四服务编排。
 
 ## Technical Context
 
-**Language/Version**: 前端 TypeScript 5.x（Vite，严格模式）；认证服务 Node 22 + better-auth 1.7.29；后端 Python ≥3.12 + FastAPI 0.165.x
+**Language/Version**: 前端 TypeScript 5.x（Vite 构建 + Node 22 服务端进程托管 better-auth 1.7.29）；后端 Python ≥3.12 + FastAPI 0.165.x
 
 **Primary Dependencies**: TDesign Vue Next 1.21.0、Tailwind CSS 4.3.5（@tailwindcss/vite）、better-auth 1.7.29、Authlib（不需要——OAuth 由 better-auth 承担）、SQLAlchemy 2.1.x（asyncio + asyncpg 0.32）、Alembic（async 模板）、pydantic-settings、redis-py
 
@@ -20,7 +20,7 @@
 
 **Target Platform**: Linux 服务器（Docker），桌面浏览器（Chrome/Edge/Firefox 现代版本）
 
-**Project Type**: web（frontend + backend + auth 三服务）
+**Project Type**: web（frontend 含 better-auth 认证端 + backend 双服务）
 
 **Performance Goals**: 列表页 2 秒内加载（SC-006：1000 用户 / 100 角色 / 500 权限点 / 200 菜单项规模）
 
@@ -44,7 +44,7 @@
 | VIII. 中文产出 | ✅ | 全部规格与设计文档中文 |
 | IX. AI 协作 | ✅ | 技术栈完全来自用户指定 + 已裁决澄清（better-auth 冲突经用户裁决解决，登录管理模块删除）；无擅自引入依赖 |
 
-**Phase 1 复核**：设计产物（data-model / contracts / quickstart）未引入违宪内容；better-auth 独立服务为用户指定（见 Complexity Tracking）。**通过**。
+**Phase 1 复核**：设计产物（data-model / contracts / quickstart）未引入违宪内容；better-auth 集成于前端应用 Node 服务端（用户裁决，无需独立服务）。**通过**。
 
 ## Project Structure
 
@@ -63,8 +63,8 @@ specs/001-crm-admin-framework/
 ### Source Code (repository root)
 
 ```text
-frontend/                      # Vue3 + TS + Vite SPA
-├── src/
+frontend/                      # Vue3 + TS + Vite SPA + better-auth Node 服务端
+├── src/                       # 前端 SPA 源码
 │   ├── api/                   # 契约对应的请求封装（按模块分文件）
 │   ├── stores/                # 会话/菜单/权限状态
 │   ├── router/                # 路由守卫（未登录拦截 FR-002）+ 菜单驱动路由
@@ -73,9 +73,13 @@ frontend/                      # Vue3 + TS + Vite SPA
 │   │   ├── login/             # 密码 / Google / 微信扫码登录页
 │   │   └── system/            # user / menu / permission / role / dict 五模块
 │   └── components/            # 通用表格/表单/确认弹窗封装
+├── server/                    # Node 22 服务端：托管 dist 静态资源 + better-auth（Hono/Express）
+│   ├── auth.ts                # better-auth 实例：emailPassword + google + wechat + JWT 插件
+│   └── index.ts               # 静态托管 + /api/auth/* + 反代 /api/v1 → backend
 ├── tests/                     # Vitest
-├── Dockerfile                 # node 构建 → nginx 供 dist + 反代 /api
-└── package.json
+├── Dockerfile                 # node 构建 → Node 进程运行 server/
+├── package.json
+└── vite.config.ts
 
 backend/                       # FastAPI 业务后端（uv 管理）
 ├── src/
@@ -90,20 +94,14 @@ backend/                       # FastAPI 业务后端（uv 管理）
 ├── pyproject.toml + uv.lock
 └── Dockerfile
 
-auth/                          # better-auth 认证服务（Node 22）
-├── src/auth.ts                # better-auth 实例：emailPassword + google + wechat + jwt 插件
-├── src/server.ts              # Hono 托管 /api/auth/*
-├── package.json
-└── Dockerfile
-
-docker-compose.yml             # frontend / backend / auth / postgres / redis
+docker-compose.yml             # frontend（含 better-auth）/ backend / postgres / redis
 .pre-commit-config.yaml        # 前端 lint+format；后端 black+ruff；测试门禁
 ```
 
-**Structure Decision**: 三服务分仓目录（frontend/backend/auth）+ 单 docker-compose 编排。auth 独立于 backend 是 better-auth 需 Node 运行时的必然结果（用户指定技术栈）；frontend 经 nginx 反代 `/api` 到 backend，`/api/auth` 反代到 auth 服务，浏览器端无跨域。
+**Structure Decision**: 双服务分仓目录（frontend/backend）+ 单 docker-compose 编排。better-auth 因需 Node 运行时集成于 frontend 的 Node 服务端进程（用户裁决，不设独立认证服务）：同一进程托管 SPA 静态资源、`/api/auth/*` 并反代 `/api/v1` → backend，浏览器端无跨域。
 
 ## Complexity Tracking
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| 独立 Node 认证服务（第 3 个服务） | 用户指定 better-auth 承担三类登录；其需 Node 运行时 | FastAPI 内自研 OAuth（Authlib）技术更简且无额外服务，但被用户裁决否决（保留 better-auth、登录管理改静态配置） |
+| （已清除）原「独立 Node 认证服务」条目 | 用户裁决 better-auth 集成于前端应用 Node 服务端，双服务即满足 | 独立服务已删除；FastAPI 内自研 OAuth 亦被否决（用户指定 better-auth） |

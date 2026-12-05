@@ -40,7 +40,7 @@
 
 | 方法 | 路径 | 说明 | 权限 |
 |------|------|------|------|
-| GET | /auth/methods | 登录页可用方式：`{ "password": true, "google": true, "wechat": false }`（由认证服务部署配置决定） | 公开 |
+| GET | /auth/methods | 登录页可用方式：`{ "password": true, "google": true, "wechat": false }`（由部署配置决定） | 公开 |
 | POST | /auth/login/password | 邮箱+密码登录：`{ "email", "password" }` → `{ "accessToken", "user" }`；凭证错误返回 40001 且不区分账号/密码错误（FR-001） | 公开 |
 | GET | /auth/oauth/{provider}/login | 发起 Google / WeChat 授权（302 → 平台授权页）；provider 未启用 → 42201（FR-029） | 公开 |
 | GET | /auth/oauth/{provider}/callback | 平台回调；成功 → 建号/绑定并发凭证后 302 回前端；标识冲突 → 40901 | 公开 |
@@ -104,7 +104,7 @@
 
 ## 7. 登录管理
 
-**已删除**（2026-12-05 用户裁决）：better-auth 平台参数为静态部署配置（环境变量），不提供后台动态配置；第三方登录方式启停由认证服务配置决定，登录页经 `GET /auth/methods` 感知。
+**已删除**（2026-12-05 用户裁决）：better-auth 平台参数为静态部署配置（环境变量），不提供后台动态配置；第三方登录方式启停由部署配置决定，登录页经 `GET /auth/methods` 感知。
 
 ## 一致性要求（供实现与测试核对）
 

@@ -1,11 +1,11 @@
 <!--
 SYNC IMPACT REPORT
-- Version change: 1.1.0 → 1.2.0（MINOR：技术栈约束实质扩展 + TODO(AUTH) 落定）
+- Version change: 1.2.0 → 1.2.1（PATCH：技术栈措辞澄清——better-auth 部署形态改为集成于前端应用 Node 服务端，取消独立认证服务；用户裁决）
 - Modified sections:
-  - 技术栈与约束：新增 Tailwind CSS、better-auth（Node 认证服务）、uv、SQLAlchemy 2.x async（asyncpg）+ Alembic、Docker/docker-compose、pre-commit 配置文件
+  - 技术栈与约束：认证条目部署形态更新
 - Resolved TODOs:
   - TODO(DATABASE) → PostgreSQL（1.1.0 已确定）
-  - TODO(AUTH) → better-auth 认证服务 + JWT 会话凭证 + RBAC（用户→角色→权限点）；第三方登录 Google OAuth2 / 微信网站应用扫码
+  - TODO(AUTH) → better-auth + JWT + RBAC（1.2.0 已确定）
 - Remaining TODOs: 无
 -->
 # ai-crm-fastapi-vue3 Constitution
@@ -61,7 +61,7 @@ MUST 实现清晰的错误捕捉，并以合适的 HTTP 状态码返回。
 ## 技术栈与约束
 
 - 前端：Vue3 + TypeScript（严格模式）；组件库 TDesign Vue Next；样式 Tailwind CSS（与 TDesign 并用，MUST 处理 preflight 与组件库样式的冲突）；图表库 Apache ECharts。
-- 认证：better-auth（Node 认证服务）+ JWT 会话凭证；第三方登录支持 Google OAuth2 与微信网站应用扫码登录；OAuth 平台参数经部署环境变量静态配置（不提供后台动态配置）；权限模型为 RBAC（用户 → 角色 → 权限点）。
+- 认证：better-auth（集成于前端应用的 Node 服务端，托管静态资源与 /api/auth/*，非独立认证微服务）+ JWT 会话凭证；第三方登录支持 Google OAuth2 与微信网站应用扫码登录；OAuth 平台参数经部署环境变量静态配置（不提供后台动态配置）；权限模型为 RBAC（用户 → 角色 → 权限点）。
 - 后端：FastAPI；依赖管理 uv；数据访问 SQLAlchemy 2.x 异步模式（asyncpg 驱动）+ Alembic 迁移；数据库 PostgreSQL；缓存 Redis。
 - 格式与检查：前端统一 ESLint + Prettier；后端 Black 自动格式化 + Ruff 检查；pre-commit 配置文件（.pre-commit-config.yaml）统一质量门。
 - API 风格：REST/JSON，字段 camelCase；错误响应 MUST 使用统一的错误结构。
@@ -84,4 +84,4 @@ MUST 实现清晰的错误捕捉，并以合适的 HTTP 状态码返回。
 - 合规检查：`/speckit.analyze` 与每次特性自检 MUST 验证与本宪法的兼容性；
   无法满足宪法的技术决策 MUST 先修宪再实施。
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-05
+**Version**: 1.2.1 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-05

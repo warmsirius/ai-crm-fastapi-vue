@@ -14,7 +14,7 @@ User ──(M2M)── Role ──(M2M)── Permission
  UserOauthAccount                 Menu（树形，最多两级）
 DictType ──(1:N)── DictItem
 
-（OAuth 平台参数不在库中：由认证服务部署环境变量静态配置）
+（OAuth 平台参数不在库中：由部署环境变量静态配置）
 ```
 
 ## 实体定义
@@ -105,7 +105,7 @@ DictType ──(1:N)── DictItem
 | open_id | 字符串 | provider + open_id 复合唯一，非空 | 第三方唯一标识（微信优先 union_id，缺失时用 openid） |
 | bound_at | 时间戳 | 非空 | |
 
-规则：首次第三方登录自动建号并写入绑定（FR-027）；同一第三方身份仅对应一个账号，冲突登录被拒绝；Google 以 `sub` 为唯一标识、微信以 `unionid`（缺失时 `openid`）为唯一标识。第三方平台接入参数（clientId/secret）不在库中维护，由认证服务部署环境变量静态配置。
+规则：首次第三方登录自动建号并写入绑定（FR-027）；同一第三方身份仅对应一个账号，冲突登录被拒绝；Google 以 `sub` 为唯一标识、微信以 `unionid`（缺失时 `openid`）为唯一标识。第三方平台接入参数（clientId/secret）不在库中维护，由部署环境变量静态配置。
 
 ## 删除受限关系（引用检查清单）
 
