@@ -1,7 +1,7 @@
 # 质量门：前端 eslint/prettier、后端 ruff/black（配置在 backend/pyproject.toml，由 T002 维护）
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
@@ -10,13 +10,13 @@ repos:
 
   # hook 内置 entry 已含 `check` 子命令，无需再传 args
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.8.4
+    rev: v0.17.6
     hooks:
       - id: ruff
         files: ^backend/
 
-  - repo: https://github.com/psf/black
-    rev: 24.10.0
+  - repo: https://github.com/psf/black-pre-commit-mirror
+    rev: 26.12.0
     hooks:
       - id: black
         files: ^backend/
